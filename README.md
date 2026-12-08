@@ -10,7 +10,7 @@
 </p>
 
 > [!WARNING]
-> **Not tested on a real FM‑1 yet.** PLUMB has only been tested on a computer. Install it on your FM‑1 at your own risk, and keep the stock firmware or another firmware ready to flash back.
+> Tested on a real FM‑1, but use at your own risk.
 
 PLUMB is a firmware for the **M‑VAVE FM‑1** where **the rhythm is a pendulum wave**.
 
