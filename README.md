@@ -44,8 +44,8 @@ passes its strike point it plays its note. Nothing is random; nothing repeats un
 
 [Read the operator manual](docs/OPERATOR-MANUAL.md) · [Credits and licenses](LICENSING.md) · [Changelog](CHANGELOG.md)
 
-**Version 0.5** builds as `plumb.fwsc` (a tagged release: `plumb-0.5.fwsc`). The host tests pass. It has **not yet
-been installed on a physical FM‑1**.
+**Version 0.5.1** builds as `plumb.fwsc` (a tagged release: `plumb-0.5.1.fwsc`). The host tests pass, and it runs on
+real FM‑1s.
 
 ## Build
 

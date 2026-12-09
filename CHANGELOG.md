@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 – 2026-12-08
+
+The same firmware as 0.5, published again so that every file of the latest release downloads (the Firmware Hub
+listings still pointed to 0.5 files that had been taken off the release). Tested on two FM-1s.
+
 ## 0.5 – 2026-11-27
 
 - **LATCH really keeps the chord.** When the keys of a chord come up, one of them can bounce (seen "pressed" again
