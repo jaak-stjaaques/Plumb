@@ -1,0 +1,49 @@
+# Releases on merge: when a push to main brings a new version (the version number or CHANGELOG.md changed, and that
+# version is newer than every v* tag), this tags it vVERSION and starts release.yml on that tag, which builds and
+# publishes the release. A push that brings no new version does nothing here.
+# (A tag pushed with the workflow's own token does not start other workflows by itself, so the release is started by
+# name; that is allowed.)
+name: Release on merge
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: A new version? Tag it and start its release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -f tools/build.py ] && grep -q '^VERSION = "' tools/build.py; then
+            VFILE=tools/build.py
+            V=$(sed -n 's/^VERSION = "\([^"]*\)".*/\1/p' tools/build.py)
+          else
+            VFILE=VERSION
+            V=$(tr -d ' \n\r' < VERSION)
+          fi
+          T="v$V"
+          echo "version $V (from $VFILE)"
+          if git rev-parse -q --verify "refs/tags/$T" >/dev/null; then echo "$T is already released"; exit 0; fi
+          case "$BEFORE" in ''|0000000000000000000000000000000000000000) echo "no earlier commit to compare"; exit 0;; esac
+          if ! git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qx -e "$VFILE" -e CHANGELOG.md; then
+            echo "this push changes neither $VFILE nor CHANGELOG.md: no release"; exit 0
+          fi
+          NEWEST=$(git tag -l 'v*' | sed 's/^v//' | sort -V | tail -1)
+          if [ -n "$NEWEST" ] && [ "$(printf '%s\n%s\n' "$NEWEST" "$V" | sort -V | tail -1)" != "$V" ]; then
+            echo "$V is not newer than the last release, $NEWEST: no release"; exit 0
+          fi
+          git tag "$T" "$GITHUB_SHA"
+          git push origin "$T"
+          gh workflow run release.yml --ref "$T"
+          echo "tagged $T and started its release"
